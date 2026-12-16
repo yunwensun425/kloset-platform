@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KLOSET — 數位時尚靈感與共創平台</title>
+  <!-- Google Fonts: Editorial Serif + Clean Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS (RWD 響應式排版) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Vue 3 -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <!-- GSAP & ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <!-- Three.js (加分項目：3D 版型預覽) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --bg-primary: #FFFFFF;
+      --bg-secondary: #F6F5F2;
+      --text-primary: #141414;
+      --text-secondary: #6E6E73;
+      --border-hairline: #E5E5E5;
+      --accent-trend: #8E2430;
+      --accent-studio: #2563EB;
+      --accent-runway: #C5A880;
+    }
+    .dark-runway-mode {
+      --bg-primary: #0F0F10;
+      --bg-secondary: #1A1A1D;
+      --text-primary: #F5F5F7;
+      --text-secondary: #9A9AA0;
+      --border-hairline: #2C2C30;
+    }
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+    .font-editorial {
+      font-family: 'Playfair Display', serif;
+    }
+    .card-surface {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-hairline);
+    }
+    .hairline-b { border-bottom: 1px solid var(--border-hairline); }
+    .hairline-t { border-top: 1px solid var(--border-hairline); }
+    .hairline-all { border: 1px solid var(--border-hairline); }
+  </style>
+</head>
+<body :class="{ 'dark-runway-mode': isDarkMode }">
+  <div id="app" :class="{ 'dark-runway-mode': isDarkMode }" class="min-h-screen flex flex-col">
+
+    <!-- 頂部今日趨勢快報橫幅 -->
+    <div style="background-color: #8E2430; color: #FFFFFF;" class="text-xs py-2 px-4 text-center tracking-widest uppercase">
+      TREND RADAR 趨勢快報：本週關鍵字 #CleanFit 搜尋成長 +142% ｜ 流行色票：燕麥灰 #F6F5F2・酒紅 #8E2430・香檳金 #C5A880
+    </div>
+
+    <!-- 導覽列 -->
+    <header class="sticky top-0 z-40 backdrop-blur-md hairline-b" style="background-color: color-mix(in srgb, var(--bg-primary) 90%, transparent);">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-8">
+          <a href="#" class="font-editorial text-2xl sm:text-3xl font-bold tracking-widest">KLOSET</a>
+          <nav class="hidden md:flex items-center gap-6 text-sm tracking-wide">
+            <a href="#lookbook" class="hover:opacity-60 transition">首頁 Lookbook</a>
+            <a href="#runway" class="hover:opacity-60 transition">秀場 Runway</a>
+            <a href="#studio" class="hover:opacity-60 transition">工作室 Studio</a>
+            <a href="#trends" class="hover:opacity-60 transition">排行榜 Trends</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <!-- 日間畫廊 / 秀場劇院 主題切換 -->
+          <button @click="isDarkMode = !isDarkMode"
+                  class="px-3 py-1.5 text-xs tracking-wider hairline-all transition flex items-center gap-1.5">
+            <span>{{ isDarkMode ? '☀ 日間畫廊模式' : '☾ 秀場劇院模式' }}</span>
+          </button>
+          <button @click="showPostModal = true"
+                  style="background-color: var(--text-primary); color: var(--bg-primary);"
+                  class="px-4 py-1.5 text-xs tracking-wider font-medium hover:opacity-85 transition">
+            + 發布穿搭
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- HERO 雜誌主視覺（GSAP 視差區塊） -->
+    <section class="max-w-7xl mx-auto w-full px-4 sm:px-8 py-14 sm:py-20 hairline-b overflow-hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 hero-text">
+          <p class="text-xs tracking-[0.25em] uppercase mb-3" style="color: var(--text-secondary);">ISSUE 01 — DIGITAL FASHION CO-CREATION</p>
+          <h1 class="font-editorial text-4xl sm:text-6xl font-bold leading-tight mb-6">
+            From Runway Archive<br/>to Your Digital Closet.
+          </h1>
+          <p class="text-sm sm:text-base leading-relaxed max-w-xl mb-8" style="color: var(--text-secondary);">
+            結合社群穿搭靈感、精品時裝秀資料庫與 3D 數位單品設計工作室。打破秀場與日常的界線，讓每一次靈感探索都能眾籌實體化。
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <a href="#studio" style="background-color: #2563EB; color: #FFF;" class="px-6 py-3 text-xs tracking-widest uppercase font-medium">
+              進入 3D 設計工作室
+            </a>
+            <a href="#lookbook" class="px-6 py-3 text-xs tracking-widest uppercase hairline-all font-medium">
+              探索穿搭瀑布流
+            </a>
+          </div>
+        </div>
+        <div class="lg:col-span-5 hero-parallax">
+          <div class="card-surface p-4">
+            <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=800&q=80"
+                 alt="Editorial Fashion" class="w-full h-80 sm:h-96 object-cover" />
+            <div class="pt-3 flex justify-between items-center text-xs" style="color: var(--text-secondary);">
+              <span>PARIS FASHION WEEK 2026 AW</span>
+              <span style="color: #C5A880;">★ RUNWAY ARCHIVE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模組一：穿搭靈感與單品分享牆 (Lookbook & Item Feed) -->
+    <section id="lookbook" class="max-w-7xl mx-auto w-full px-4 sm:px-8 py-16 hairline-b">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+        <div>
+          <span class="text-xs tracking-widest uppercase" style="color: var(--text-secondary);">01 / LOOKBOOK & ITEM FEED</span>
+          <h2 class="font-editorial text-3xl font-bold mt-1">穿搭靈感與單品拆解牆</h2>
+        </div>
+
+        <!-- 多維度進階篩選器 -->
+        <div class="flex flex-wrap gap-2 text-xs">
+          <select v-model="filterStyle" @change="fetchLooks" class="px-3 py-2 card-surface outline-none">
+            <option value="ALL">所有風格標籤</option>
+            <option value="#CleanFit">#CleanFit</option>
+            <option value="#CityBoy">#CityBoy</option>
+            <option value="#千禧復古">#千禧復古</option>
+          </select>
+          <select v-model="filterTemp" @change="fetchLooks" class="px-3 py-2 card-surface outline-none">
+            <option value="ALL">所有氣溫區間</option>
+            <option value="15°C - 20°C">15°C - 20°C</option>
+            <option value="20°C - 25°C">20°C - 25°C</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 響應式瀑布流卡片網格 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <article v-for="look in looks" :key="look._id" class="gsap-reveal card-surface flex flex-col justify-between group">
+          <div>
+            <div class="relative overflow-hidden">
+              <img :src="look.image" :alt="look.author" class="w-full h-96 object-cover group-hover:scale-105 transition duration-500" />
+              <span class="absolute top-3 left-3 px-2.5 py-1 text-xs font-medium"
+                    style="background-color: #141414; color: #FFFFFF;">
+                {{ look.styleTag }}
+              </span>
+              <span class="absolute top-3 right-3 px-2.5 py-1 text-xs"
+                    style="background-color: rgba(255,255,255,0.9); color: #141414;">
+                {{ look.temp }} · {{ look.occasion }}
+              </span>
+            </div>
+
+            <div class="p-5">
+              <div class="flex justify-between items-center text-xs mb-3" style="color: var(--text-secondary);">
+                <span class="font-medium" style="color: var(--text-primary);">{{ look.author }}</span>
+                <span>{{ look.heightWeight }}</span>
+              </div>
+
+              <!-- 單品錨點拆解清單與平替推薦 -->
+              <div class="space-y-2.5 pt-3 hairline-t">
+                <p class="text-[11px] tracking-widest uppercase font-semibold" style="color: var(--text-secondary);">
+                  ✂ 單品錨點拆解 & 平替推薦
+                </p>
+                <div v-for="(item, idx) in look.items" :key="idx" class="text-xs p-2.5 hairline-all" style="background-color: var(--bg-primary);">
+                  <div class="flex justify-between font-medium">
+                    <span>{{ item.brand }} — {{ item.name }}</span>
+                    <span>{{ item.price }}</span>
+                  </div>
+                  <div class="mt-1 text-[11px]" style="color: #8E2430;">
+                    ↳ 平替款：{{ item.dupe }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 專屬微互動圖示：衣架(點讚) / 閃光燈(收藏) -->
+          <div class="px-5 py-3 hairline-t flex items-center justify-between text-xs">
+            <button @click="likeHanger(look)" class="flex items-center gap-1.5 hover:opacity-70 transition font-medium">
+              <span>🧥 衣架點讚</span>
+              <span>({{ look.hangers }})</span>
+            </button>
+            <button @click="addToCloset(look)" class="flex items-center gap-1.5 hover:opacity-70 transition" style="color: #C5A880;">
+              <span>⚡ 存入數位衣櫃</span>
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 模組二：新一季時裝大秀資料庫 (Runway Archive) -->
+    <section id="runway" class="max-w-7xl mx-auto w-full px-4 sm:px-8 py-16 hairline-b">
+      <div class="mb-8">
+        <span class="text-xs tracking-widest uppercase" style="color: #C5A880;">02 / RUNWAY ARCHIVE</span>
+        <h2 class="font-editorial text-3xl font-bold mt-1">新一季時裝大秀與平替挑戰</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 card-surface p-6 gsap-reveal">
+        <div class="lg:col-span-5">
+          <img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=700&q=80"
+               alt="Runway Look" class="w-full h-96 object-cover" />
+        </div>
+        <div class="lg:col-span-7 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2 text-xs mb-2">
+              <span class="px-2 py-0.5 text-white" style="background-color: #C5A880;">2026 AW 巴黎時裝週</span>
+              <span style="color: var(--text-secondary);">LOOK #014</span>
+            </div>
+            <h3 class="font-editorial text-2xl font-bold mb-3">解構主義廓形皮革與羊毛層次</h3>
+            <p class="text-sm leading-relaxed mb-6" style="color: var(--text-secondary);">
+              AI 視覺辨識與編輯團隊已為此套秀場造型拆解出核心廓形單品，支援一鍵加入個人虛擬衣櫃進行拼貼搭配。
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs mb-6">
+              <div class="p-3 hairline-all">
+                <div class="font-semibold">外套：仿舊重磅飛行夾克</div>
+                <div style="color: var(--text-secondary);">材質：植鞣小牛皮 / 落肩版型</div>
+              </div>
+              <div class="p-3 hairline-all">
+                <div class="font-semibold">下身：高腰打褶西裝寬褲</div>
+                <div style="color: var(--text-secondary);">材質：美麗諾精紡羊毛</div>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <button @click="alertMsg('已將本套秀場單品加入您的個人數位衣櫃！')"
+                    style="background-color: #C5A880; color: #141414;"
+                    class="px-5 py-2.5 text-xs font-semibold tracking-wider">
+              + 一鍵加入虛擬衣櫃
+            </button>
+            <button @click="alertMsg('平替挑戰（Get The Look）投稿視窗已開啟！')"
+                    class="px-5 py-2.5 text-xs hairline-all tracking-wider">
+              發起平替挑戰 (Get The Look)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模組三：數位單品設計工作室 (3D Design Studio + 眾籌投票) -->
+    <section id="studio" class="max-w-7xl mx-auto w-full px-4 sm:px-8 py-16 hairline-b">
+      <div class="mb-8">
+        <span class="text-xs tracking-widest uppercase" style="color: #2563EB;">03 / DIGITAL DESIGN STUDIO (THREE.JS 3D)</span>
+        <h2 class="font-editorial text-3xl font-bold mt-1">數位單品設計工作室與眾籌實體化</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
+        <!-- 左側控制面板 -->
+        <div class="lg:col-span-4 card-surface p-6 space-y-5">
+          <h3 class="font-semibold text-sm tracking-wider uppercase" style="color: #2563EB;">3D 版型與材質客製器</h3>
+
+          <div>
+            <label class="block text-xs mb-1.5" style="color: var(--text-secondary);">設計作品名稱</label>
+            <input v-model="studioForm.title" type="text" class="w-full px-3 py-2 text-xs hairline-all bg-transparent" />
+          </div>
+
+          <div>
+            <label class="block text-xs mb-1.5" style="color: var(--text-secondary);">基礎版型（3D 即時切換）</label>
+            <select v-model="studioForm.garmentType" @change="update3DModel" class="w-full px-3 py-2 text-xs hairline-all bg-transparent">
+              <option value="tee">落肩寬版 T 恤 (Boxy Tee)</option>
+              <option value="blazer">廓形西裝外套 (Oversized Blazer)</option>
+              <option value="tote">極簡建築感托特包 (Structured Tote)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs mb-1.5" style="color: var(--text-secondary);">物理布料材質</label>
+            <select v-model="studioForm.material" class="w-full px-3 py-2 text-xs hairline-all bg-transparent">
+              <option value="重磅水洗丹寧">重磅水洗丹寧 (Denim)</option>
+              <option value="燕麥精紡羊毛">燕麥精紡羊毛 (Wool)</option>
+              <option value="光澤感醋酸絲綢">光澤感醋酸絲綢 (Silk)</option>
+              <option value="仿舊植鞣皮革">仿舊植鞣皮革 (Distressed Leather)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs mb-1.5" style="color: var(--text-secondary);">主色票選擇（同步渲染 3D 模型）</label>
+            <div class="flex gap-2">
+              <button v-for="c in ['#141414', '#F6F5F2', '#8E2430', '#2563EB', '#C5A880']" :key="c"
+                      @click="studioForm.colorHex = c; update3DModel()"
+                      :style="{ backgroundColor: c }"
+                      class="w-7 h-7 hairline-all transition transform hover:scale-110"></button>
+            </div>
+          </div>
+
+          <button @click="submitDesign"
+                  style="background-color: #2563EB; color: #FFFFFF;"
+                  class="w-full py-3 text-xs tracking-widest uppercase font-medium hover:opacity-90 transition">
+            發布設計並開啟「我想買」眾籌
+          </button>
+        </div>
+
+        <!-- 中間 Three.js 3D 互動畫布 -->
+        <div class="lg:col-span-8 card-surface p-4 flex flex-col">
+          <div class="flex justify-between items-center text-xs mb-2" style="color: var(--text-secondary);">
+            <span>3D REALTIME VIEWPORT（可用滑鼠拖曳旋轉角度）</span>
+            <span style="color: #2563EB;">● WebGL / Three.js 渲染中</span>
+          </div>
+          <div id="three-canvas-container" class="w-full h-80 sm:h-96 relative overflow-hidden hairline-all" style="background-color: var(--bg-primary);"></div>
+        </div>
+      </div>
+
+      <!-- 社群共創與眾籌實體化進度牆 -->
+      <h3 class="text-sm font-semibold tracking-wider uppercase mb-4">新銳原創設計眾籌榜（滿 500 票啟動打樣生產）</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div v-for="d in designs" :key="d._id" class="card-surface p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-start mb-2">
+              <div>
+                <h4 class="font-semibold text-base">{{ d.title }}</h4>
+                <p class="text-xs" style="color: var(--text-secondary);">
+                  設計師：{{ d.creator }} ｜ 材質：{{ d.material }}
+                  <span v-if="d.remixFrom" style="color: #2563EB;">（靈感源自 {{ d.remixFrom }}）</span>
+                </p>
+              </div>
+              <span class="w-5 h-5 hairline-all inline-block" :style="{ backgroundColor: d.colorHex }"></span>
+            </div>
+
+            <!-- 眾籌進度條 -->
+            <div class="mt-4">
+              <div class="flex justify-between text-xs mb-1">
+                <span>眾籌進度：<strong>{{ d.wants }}</strong> / 500 票</span>
+                <span v-if="d.wants >= 500" style="color: #8E2430;" class="font-bold">★ 已達標啟動打樣！</span>
+              </div>
+              <div class="w-full h-2 hairline-all overflow-hidden" style="background-color: var(--bg-primary);">
+                <div class="h-full transition-all duration-500"
+                     :style="{ width: Math.min((d.wants / 500) * 100, 100) + '%', backgroundColor: d.wants >= 500 ? '#8E2430' : '#2563EB' }"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 hairline-t flex justify-between items-center text-xs">
+            <button @click="voteWant(d)" style="color: #2563EB;" class="font-semibold hover:underline">
+              + 我想買 (Want) 投票
+            </button>
+            <button @click="remixDesign(d)" style="color: var(--text-secondary);" class="hover:underline">
+              ↻ 基於此款二創 (Remix)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模組四：趨勢榜單與流行雷達 (Trend Radar) -->
+    <section id="trends" class="max-w-7xl mx-auto w-full px-4 sm:px-8 py-16">
+      <div class="mb-8">
+        <span class="text-xs tracking-widest uppercase" style="color: #8E2430;">04 / TREND RADAR</span>
+        <h2 class="font-editorial text-3xl font-bold mt-1">本週趨勢雷達與五大流行色票</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 gsap-reveal">
+        <div class="card-surface p-6">
+          <p class="text-xs uppercase tracking-wider mb-3" style="color: #8E2430;">▲ 爆款單品熱度榜</p>
+          <ul class="space-y-3 text-xs">
+            <li class="flex justify-between pb-2 hairline-b"><span>1. LEMAIRE 短版羊毛外套</span><span class="font-semibold">+210%</span></li>
+            <li class="flex justify-between pb-2 hairline-b"><span>2. MIUMIU 仿舊皮革夾克</span><span class="font-semibold">+165%</span></li>
+            <li class="flex justify-between"><span>3. NEW BALANCE 990v6</span><span class="font-semibold">+118%</span></li>
+          </ul>
+        </div>
+
+        <div class="card-surface p-6">
+          <p class="text-xs uppercase tracking-wider mb-3" style="color: #8E2430;">▲ 本週五大流行色票盤</p>
+          <div class="grid grid-cols-5 gap-2 h-24">
+            <div style="background-color: #F6F5F2;" class="hairline-all flex items-end p-1 text-[10px] text-black">#F6F5F2</div>
+            <div style="background-color: #141414;" class="hairline-all flex items-end p-1 text-[10px] text-white">#141414</div>
+            <div style="background-color: #8E2430;" class="hairline-all flex items-end p-1 text-[10px] text-white">#8E2430</div>
+            <div style="background-color: #C5A880;" class="hairline-all flex items-end p-1 text-[10px] text-black">#C5A880</div>
+            <div style="background-color: #2563EB;" class="hairline-all flex items-end p-1 text-[10px] text-white">#2563EB</div>
+          </div>
+        </div>
+
+        <div class="card-surface p-6">
+          <p class="text-xs uppercase tracking-wider mb-3" style="color: #8E2430;">▲ 我的數位衣櫃暫存 ({{ myCloset.length }})</p>
+          <p v-if="myCloset.length === 0" class="text-xs" style="color: var(--text-secondary);">
+            點擊上方穿搭卡片的「⚡ 存入數位衣櫃」即可收集靈感單品。
+          </p>
+          <ul v-else class="space-y-2 text-xs">
+            <li v-for="(c, i) in myCloset" :key="i" class="flex justify-between pb-1.5 hairline-b">
+              <span>{{ c.author }} ({{ c.styleTag }})</span>
+              <span style="color: #C5A880;">已收藏</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 發布新穿搭 Modal -->
+    <div v-if="showPostModal" class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+      <div class="card-surface max-w-md w-full p-6 space-y-4">
+        <div class="flex justify-between items-center">
+          <h3 class="font-editorial text-xl font-bold">發布新穿搭靈感</h3>
+          <button @click="showPostModal = false" class="text-sm">✕</button>
+        </div>
+        <input v-model="newLookForm.author" placeholder="創作者帳號 (如 @your_name)" class="w-full px-3 py-2 text-xs hairline-all bg-transparent" />
+        <input v-model="newLookForm.heightWeight" placeholder="身高體重參考 (如 168cm / 50kg)" class="w-full px-3 py-2 text-xs hairline-all bg-transparent" />
+        <select v-model="newLookForm.styleTag" class="w-full px-3 py-2 text-xs hairline-all bg-transparent">
+          <option value="#CleanFit">#CleanFit</option>
+          <option value="#CityBoy">#CityBoy</option>
+          <option value="#千禧復古">#千禧復古</option>
+        </select>
+        <input v-model="newLookForm.brand" placeholder="單品品牌 (如 UNIQLO U)" class="w-full px-3 py-2 text-xs hairline-all bg-transparent" />
+        <input v-model="newLookForm.itemName" placeholder="單品名稱 (如 廓形風衣)" class="w-full px-3 py-2 text-xs hairline-all bg-transparent" />
+        <button @click="createLook" style="background-color: var(--text-primary); color: var(--bg-primary);" class="w-full py-2.5 text-xs font-semibold">
+          確認發布至瀑布流
+        </button>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-auto py-8 px-4 hairline-t text-center text-xs" style="color: var(--text-secondary);">
+      KLOSET DIGITAL FASHION PLATFORM — Built with Vue 3, Express, NeDB, GSAP & Three.js
+    </footer>
+  </div>
+
+  <script>
+    const { createApp, ref, onMounted } = Vue;
+
+    createApp({
+      setup() {
+        const isDarkMode = ref(false);
+        const looks = ref([]);
+        const designs = ref([]);
+        const myCloset = ref([]);
+        const filterStyle = ref('ALL');
+        const filterTemp = ref('ALL');
+        const showPostModal = ref(false);
+
+        const newLookForm = ref({
+          author: '@new_creator',
+          heightWeight: '166cm / 49kg',
+          styleTag: '#CleanFit',
+          brand: 'COS',
+          itemName: '極簡羊毛開襟衫'
+        });
+
+        const studioForm = ref({
+          title: '極簡立體剪裁短版夾克',
+          garmentType: 'tee',
+          material: '重磅水洗丹寧',
+          colorHex: '#2563EB',
+          remixFrom: null
+        });
+
+        // 1. 串接 Express + NeDB API
+        const fetchLooks = async () => {
+          const res = await fetch(`/api/looks?styleTag=${encodeURIComponent(filterStyle.value)}&temp=${encodeURIComponent(filterTemp.value)}`);
+          looks.value = await res.json();
+        };
+
+        const fetchDesigns = async () => {
+          const res = await fetch('/api/designs');
+          designs.value = await res.json();
+        };
+
+        const createLook = async () => {
+          await fetch('/api/looks', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(newLookForm.value)
+          });
+          showPostModal.value = false;
+          fetchLooks();
+        };
+
+        const likeHanger = async (look) => {
+          const res = await fetch(`/api/looks/${look._id}/hanger`, { method: 'POST' });
+          const data = await res.json();
+          look.hangers = data.hangers;
+        };
+
+        const addToCloset = (look) => {
+          myCloset.value.push(look);
+          alert(`已將 ${look.author} 的穿搭靈感存入您的數位衣櫃！`);
+        };
+
+        const submitDesign = async () => {
+          await fetch('/api/designs', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(studioForm.value)
+          });
+          studioForm.value.remixFrom = null;
+          fetchDesigns();
+          alert('原創設計已發布至眾籌牆！');
+        };
+
+        const voteWant = async (design) => {
+          const res = await fetch(`/api/designs/${design._id}/want`, { method: 'POST' });
+          const data = await res.json();
+          design.wants = data.wants;
+        };
+
+        const remixDesign = (design) => {
+          studioForm.value.title = design.title + ' (Remix)';
+          studioForm.value.colorHex = design.colorHex;
+          studioForm.value.remixFrom = design.creator;
+          document.getElementById('studio').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        const alertMsg = (msg) => alert(msg);
+
+        // 2. Three.js 3D 數位設計工作室場景
+        let scene, camera, renderer, garmentMesh;
+        const initThreeJS = () => {
+          const container = document.getElementById('three-canvas-container');
+          scene = new THREE.Scene();
+          camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+          camera.position.z = 4.2;
+
+          renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+          renderer.setSize(container.clientWidth, container.clientHeight);
+          container.appendChild(renderer.domElement);
+
+          const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+          scene.add(ambientLight);
+          const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+          dirLight.position.set(5, 5, 5);
+          scene.add(dirLight);
+
+          buildGarmentMesh();
+
+          // 滑鼠拖曳旋轉控制
+          let isDragging = false;
+          let prevX = 0;
+          renderer.domElement.addEventListener('mousedown', (e) => { isDragging = true; prevX = e.clientX; });
+          window.addEventListener('mouseup', () => { isDragging = false; });
+          window.addEventListener('mousemove', (e) => {
+            if (!isDragging || !garmentMesh) return;
+            garmentMesh.rotation.y += (e.clientX - prevX) * 0.01;
+            prevX = e.clientX;
+          });
+
+          const animate = () => {
+            requestAnimationFrame(animate);
+            if (!isDragging && garmentMesh) garmentMesh.rotation.y += 0.005;
+            renderer.render(scene, camera);
+          };
+          animate();
+        };
+
+        const buildGarmentMesh = () => {
+          if (garmentMesh) scene.remove(garmentMesh);
+          const group = new THREE.Group();
+          const mat = new THREE.MeshStandardMaterial({
+            color: studioForm.value.colorHex,
+            roughness: 0.55,
+            metalness: 0.15
+          });
+
+          if (studioForm.value.garmentType === 'tote') {
+            const bag = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.6, 0.45), mat);
+            const handle = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.05, 12, 32, Math.PI), mat);
+            handle.position.y = 0.85;
+            group.add(bag, handle);
+          } else {
+            // 衣身 + 雙袖立體幾何組合
+            const bodyWidth = studioForm.value.garmentType === 'blazer' ? 1.55 : 1.35;
+            const torso = new THREE.Mesh(new THREE.BoxGeometry(bodyWidth, 1.8, 0.45), mat);
+            const leftSleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 1.1, 16), mat);
+            leftSleeve.position.set(-(bodyWidth / 2 + 0.25), 0.35, 0);
+            leftSleeve.rotation.z = 0.35;
+            const rightSleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 1.1, 16), mat);
+            rightSleeve.position.set(bodyWidth / 2 + 0.25, 0.35, 0);
+            rightSleeve.rotation.z = -0.35;
+            group.add(torso, leftSleeve, rightSleeve);
+          }
+          garmentMesh = group;
+          scene.add(garmentMesh);
+        };
+
+        const update3DModel = () => buildGarmentMesh();
+
+        // 3. GSAP + ScrollTrigger 滾動視差動畫
+        const initGSAP = () => {
+          gsap.registerPlugin(ScrollTrigger);
+          gsap.from('.hero-text', { y: 30, opacity: 0, duration: 0.9, ease: 'power3.out' });
+          gsap.to('.hero-parallax', {
+            yPercent: -8,
+            ease: 'none',
+            scrollTrigger: { trigger: '.hero-parallax', start: 'top bottom', end: 'bottom top', scrub: true }
+          });
+          gsap.utils.toArray('.gsap-reveal').forEach((el) => {
+            gsap.from(el, {
+              y: 35,
+              opacity: 0,
+              duration: 0.8,
+              scrollTrigger: { trigger: el, start: 'top 85%' }
+            });
+          });
+        };
+
+        onMounted(async () => {
+          await fetchLooks();
+          await fetchDesigns();
+          initThreeJS();
+          initGSAP();
+        });
+
+        return {
+          isDarkMode, looks, designs, myCloset, filterStyle, filterTemp,
+          showPostModal, newLookForm, studioForm,
+          fetchLooks, createLook, likeHanger, addToCloset,
+          submitDesign, voteWant, remixDesign, update3DModel, alertMsg
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
